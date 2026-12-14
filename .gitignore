@@ -80,3 +80,6 @@ scratch/
 .gemini/
 .antigravity/
 .agent/
+
+.vercel
+.env*

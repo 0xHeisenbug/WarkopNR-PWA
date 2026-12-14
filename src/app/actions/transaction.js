@@ -7,6 +7,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { logRuntimeWarn, logAppError } from "@/lib/utils/logger";
+import { getCurrentUserWithProfile } from "./auth";
 
 /**
  * Mengambil riwayat transaksi untuk panel manajemen transaksi Owner.
@@ -22,6 +23,14 @@ export async function getAllTransactions(options = {}) {
   const supabase = await createClient();
 
   try {
+    // Defense-in-depth RBAC: Hanya Owner aktif yang berhak mengakses seluruh transaksi lintas kasir
+    const { user, profile } = await getCurrentUserWithProfile();
+    if (!user || !profile || profile.is_active === false) {
+      return { data: null, error: "Sesi berakhir atau akun tidak aktif. Silakan login kembali." };
+    }
+    if (profile.role !== "owner") {
+      return { data: null, error: "Akses ditolak: Hanya Owner yang berhak mengakses seluruh riwayat transaksi." };
+    }
     let query = supabase
       .from("transactions")
       .select(`
