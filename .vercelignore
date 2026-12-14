@@ -1,6 +1,6 @@
-docs/
-APS/
-tests/
-scripts/
-supabase/
-*.md
+/docs/
+/APS/
+/tests/
+/scripts/
+/supabase/
+/*.md
