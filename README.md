@@ -52,31 +52,27 @@
 
 ---
 
-## 5. Cara Menjalankan Lokal & Tunnel
+## 5. Cara Menjalankan Lokal & Deployment Produksi
 
 ### Menjalankan Secara Lokal
 1. **Instalasi dependensi:**
    ```bash
    npm install
    ```
-2. **Nyalakan Docker Desktop & Supabase Lokal:**
+2. **Nyalakan Docker Desktop & Supabase Lokal (atau gunakan Supabase Cloud):**
    ```bash
    npx supabase start
    ```
 3. **Konfigurasi Environment:**
-   Salin `.env.example` menjadi `.env.local` lalu lengkapi URL, Anon Key, dan Service Role Key dari hasil `npx supabase start`.
+   Salin `.env.example` menjadi `.env.local` lalu lengkapi URL, Anon/Publishable Key, dan Service Role Key Supabase Anda.
 4. **Jalankan server pengembangan:**
    ```bash
    npm run dev
    ```
    *(Gunakan `npm run docs` untuk melihat ringkasan status environment, rute RBAC, dan perintah CLI di terminal).*
 
-### Menjalankan Tunnel Database untuk Pengujian Netlify (`localtunnel`)
-Jika ingin menghubungkan deployment preview Netlify ke Supabase Docker lokal sementara:
-```bash
-npm run tunnel:db
-```
-*(Terminal tunnel dan Docker harus tetap aktif selama pengujian. Domain `*.loca.lt` dan header `bypass-tunnel-reminder` sudah didukung otomatis di `next.config.mjs` & klien Supabase).*
+### Deployment Produksi (Vercel + Supabase Cloud)
+Aplikasi berjalan penuh di **Vercel** (`vercel.json` + `.vercelignore`) terhubung ke **Supabase Cloud**, dengan 4 Environment Variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `NEXT_PUBLIC_ENABLE_OFFLINE_SYNC=false`).
 
 ---
 
@@ -97,14 +93,13 @@ npm run test:e2e    # End-to-End tests dengan Playwright
 
 ```text
 WarkopNR-Pwa-Complete/
-├── APS/                # Arsip cetak biru spesifikasi awal, SQL lengkap, & desain UX
 ├── docs/               # Paket dokumentasi proyek, laporan akademik, & tools generator
 │   ├── Wodocs.md       # Dokumentasi sistem versi Online-Ready (publik)
 │   ├── docLengkap.md   # Dokumentasi teknis master menyeluruh (unredacted)
 │   ├── laporan/        # Laporan akademik resmi berformat Microsoft Word (.docx)
 │   └── tools/          # Skrip Python generator dokumen Word (generate_laporan_word.py)
 ├── public/             # LogoNR.jpg, manifest PWA, halaman fallback, & aset statis
-├── scripts/            # CLI launcher (dev-hybrid.mjs) & tunnel lokal (tunnel-supabase.mjs)
+├── scripts/            # CLI launcher pengembangan (dev-hybrid.mjs)
 ├── src/                # Seluruh kode sumber aplikasi Next.js App Router (73 file)
 ├── supabase/           # Konfigurasi lokal, migrasi kanonikal SQL, & seed 60 menu / 54 varian
 └── tests/              # Suite unit test Vitest (5 file) & E2E Playwright (12 spec)
@@ -112,5 +107,4 @@ WarkopNR-Pwa-Complete/
 
 - **Panduan Sistem (Online-Ready):** [docs/Wodocs.md](docs/Wodocs.md)
 - **Referensi Teknis Lengkap:** [docs/docLengkap.md](docs/docLengkap.md)
-- **Arsip Blueprint & SQL:** [APS/](APS/)
 - **Laporan Akademik Word:** [docs/laporan/](docs/laporan/)

@@ -241,7 +241,7 @@ Dijalankan lewat `npm run dev` (`node scripts/dev-hybrid.mjs`):
 - **Fail-Fast Timeout (`2500ms`):** Baik `withTimeout()` maupun `createFetchWithTimeout()` membatasi panggilan Supabase Auth dan query `profiles` maksimal 2,5 detik sehingga aplikasi tidak menggantung ketika backend lokal mati.
 - **Pembersihan Otomatis Cookie Basi (`clearSupabaseAuthCookies`):** Saat `getUser()` melempar/mengembalikan `refresh_token_not_found` atau `invalid_refresh_token`, proxy mencatat 1 baris ringkas `[RUNTIME WARN]` (tanpa stack trace mentah `AuthApiError`), lalu menghapus seluruh cookie berawalan `sb-` atau mengandung `-auth-token` (`maxAge: 0, path: "/"`) baik pada respons `/login` maupun `NextResponse.redirect("/login")`.
 - **RBAC Edge Redirect:** Rute `OWNER_ONLY_ROUTES` (`["/", "/menu", "/transaksi"]`) mengarahkan role selain `'owner'` ke `/pos`. User aktif yang membuka `/login` diarahkan ke `/` (Owner) atau `/pos` (Kasir). Akun tanpa profil (`error=unauthorized`) atau nonaktif (`error=inactive`) dikembalikan ke `/login` disertai penghapusan cookie sesi.
-- **Dukungan Localtunnel (`scripts/tunnel-supabase.mjs` & `src/lib/supabase/tunnel.js`):** Skrip `npm run tunnel:db` mengecek kesehatan Supabase lokal (`127.0.0.1:54321`), menjalankan `npx --yes localtunnel --port 54321 --subdomain <LOCALTUNNEL_SUBDOMAIN|warkopnr-pos-db>`, dan menampilkan URL publik + tunnel password untuk pengujian preview Netlify. Seluruh klien Supabase (`client.js`, `server.js`, `proxy.js`) dan probe `network.js` otomatis menyuntikkan header `bypass-tunnel-reminder: "true"` bila URL mengandung `.loca.lt`, serta `next.config.mjs` mengizinkan domain `**.loca.lt` pada `images.remotePatterns`.
+- **Dukungan Tunnel Opsional (`src/lib/supabase/tunnel.js`):** Seluruh klien Supabase (`client.js`, `server.js`, `proxy.js`) dan probe `network.js` otomatis menyuntikkan header `bypass-tunnel-reminder: "true"` hanya bila URL mengandung `loca.lt` atau `ngrok` (tidak dikirim ke `*.supabase.co` atau `localhost` agar bebas CORS preflight), serta `next.config.mjs` mengizinkan domain `**.loca.lt` dan `**.supabase.co` pada `images.remotePatterns`.
 
 ### 5.3 Structured Logger, Error Boundaries, & Security Headers
 - **Structured Logger (`src/lib/utils/logger.js`):** Tanpa dependency eksternal; mencetak log dengan timestamp WIB (`[CONFIG WARN]`, `[RUNTIME WARN]`, `[APP ERROR]`).
@@ -279,12 +279,13 @@ Dijalankan lewat `npm run dev` (`node scripts/dev-hybrid.mjs`):
 ### 7.1 Root Configs, Scripts, & Public Assets
 | Path | Kegunaan & Hubungan |
 | :--- | :--- |
-| `package.json` | Manifest dependency & 14 skrip NPM (`dev`, `dev:local`, `dev:cloud`, `tunnel:db`, `docs`, `build`, `start`, `lint`, `test`, `test:watch`, `test:e2e`, `knip`, `depcruise`, `audit`). |
+| `package.json` | Manifest dependency & 13 skrip NPM (`dev`, `dev:local`, `dev:cloud`, `docs`, `build`, `start`, `lint`, `test`, `test:watch`, `test:e2e`, `knip`, `depcruise`, `audit`). |
+| `vercel.json` & `.vercelignore` | Konfigurasi deployment Vercel tunggal Next.js (`framework: "nextjs"`) dan pengecualian direktori non-produksi saat build. |
 | `next.config.mjs` | Konfigurasi Next.js 16 (`cacheComponents`, `partialPrefetching`, `images.remotePatterns`, Turbopack CSS rule, `devIndicators: false`, Security Headers). |
 | `eslint.config.mjs` | Aturan lint Next.js Core Web Vitals (`globalIgnores`: `.next/**`, `out/**`, `build/**`, `.agents/**`). |
 | `knip.json`, `.dependency-cruiser.mjs`, `jsconfig.json` | Konfigurasi pemeriksaan dead code, larangan circular dependency pada `src/`, dan alias `@/* -> ./src/*`. |
 | `vitest.config.mjs` & `playwright.config.mjs` | Pengaturan test runner unit (`jsdom`) dan E2E browser Playwright. |
-| `scripts/dev-hybrid.mjs` & `scripts/tunnel-supabase.mjs` | Launcher mode Hybrid (Docker ON vs Cloud/Safe fallback), output `npm run docs`, serta integrasi `localtunnel` ke port `54321` untuk pengujian Netlify (`npm run tunnel:db`). |
+| `scripts/dev-hybrid.mjs` | Launcher mode Hybrid (Docker ON vs Cloud/Safe fallback) & output `npm run docs`. |
 | `public/sw.js`, `public/manifest.json`, `public/offline.html`, `public/images/LogoNR.jpg` | Aset statis, logo & ikon resmi Warkop NR, manifest PWA, halaman fallback offline aman, dan Service Worker `warkopnr-v5`. |
 
 ### 7.2 Seluruh 73 File di `src/`
@@ -307,7 +308,7 @@ Dijalankan lewat `npm run dev` (`node scripts/dev-hybrid.mjs`):
 
 ### 7.3 Database, Dokumentasi, & Suite Pengujian
 - **Database (`supabase/`):** `config.toml`, `migrations/20261203000000_canonical_warkopnr_schema.sql`, `seed.sql`, serta folder arsip `backups/`.
-- **Dokumentasi & Arsip (`docs/`, `APS/`, `README.md`):** `README.md` di root, `docs/Wodocs.md` (versi online-ready), `docs/docLengkap.md` (master uncensored), laporan akademik Word di `docs/laporan/`, skrip generator di `docs/tools/` (`generate_laporan_word.py`, `requirements.txt`), serta cetak biru & SQL arsip di `APS/`.
+- **Dokumentasi (`docs/`, `README.md`):** `README.md` di root, `docs/Wodocs.md` (versi online-ready), `docs/docLengkap.md` (master uncensored), laporan akademik Word di `docs/laporan/`, serta skrip generator di `docs/tools/` (`generate_laporan_word.py`, `requirements.txt`).
 
 ---
 
