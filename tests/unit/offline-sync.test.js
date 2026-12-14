@@ -389,4 +389,56 @@ describe("Stage 3B: Offline-First & Sync Queue 20-Scenario Test Suite", () => {
 
     expect(statusBadge).toBe("TERSINKRONISASI");
   });
+
+  // Skenario 21: Health-check Supabase Cloud dengan sb_publishable_ tidak mengirim Bearer/tunnel header & menganggap 401/200 sebagai terjangkau
+  it("Skenario 21: should treat Cloud 401/200 as online without Bearer or tunnel header for sb_publishable_ key", async () => {
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://demo-project.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "sb_publishable_test_key_123");
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 401 })
+      .mockResolvedValueOnce({ ok: false, status: 503 });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const reachableOn401 = await checkSupabaseHealth(1000, true);
+    expect(reachableOn401).toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://demo-project.supabase.co/auth/v1/health",
+      expect.objectContaining({
+        method: "GET",
+        cache: "no-store",
+        headers: { apikey: "sb_publishable_test_key_123" },
+      })
+    );
+
+    const reachableOn503 = await checkSupabaseHealth(1000, true);
+    expect(reachableOn503).toBe(false);
+    vi.unstubAllEnvs();
+  });
+
+  // Skenario 22: Health-check dengan JWT anon key (eyJ...) menyertakan header Authorization Bearer
+  it("Skenario 22: should include Authorization Bearer header when anon key is JWT", async () => {
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://warkopnr.loca.lt");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "eyJhbGciOiJIUzI1NiJ9.payload.sig");
+
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const reachable = await checkSupabaseHealth(1000, true);
+    expect(reachable).toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://warkopnr.loca.lt/auth/v1/health",
+      expect.objectContaining({
+        headers: {
+          apikey: "eyJhbGciOiJIUzI1NiJ9.payload.sig",
+          Authorization: "Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig",
+          "bypass-tunnel-reminder": "true",
+        },
+      })
+    );
+    vi.unstubAllEnvs();
+  });
 });

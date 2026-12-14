@@ -39,15 +39,16 @@ export async function checkSupabaseHealth(timeoutMs = 3500, force = false) {
     return false;
   }
 
-  // Ping endpoint REST ringan dengan apikey/Bearer agar valid di Supabase Cloud maupun lokal tanpa masalah CORS
+  // Ping /auth/v1/health dengan apikey (Authorization Bearer hanya untuk key JWT eyJ..., bukan sb_publishable_)
   const normalizedUrl = supabaseUrl.replace(/\/+$/, "");
-  const targetUrl = `${normalizedUrl}/rest/v1/`;
+  const targetUrl = `${normalizedUrl}/auth/v1/health`;
   const tunnelHeaders = getSupabaseGlobalHeaders(normalizedUrl);
+  const isJwtAnonKey = typeof supabaseAnonKey === "string" && supabaseAnonKey.startsWith("eyJ");
   const headers = {
     ...(supabaseAnonKey
       ? {
           apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
+          ...(isJwtAnonKey ? { Authorization: `Bearer ${supabaseAnonKey}` } : {}),
         }
       : {}),
     ...(tunnelHeaders || {}),
@@ -65,9 +66,11 @@ export async function checkSupabaseHealth(timeoutMs = 3500, force = false) {
     });
 
     clearTimeout(timer);
+    // Server Supabase terjangkau bila merespons HTTP < 500 (termasuk 200/401/404); hanya 5xx atau network error yang dianggap offline
+    const isReachable = res.ok || res.status === 401 || res.status === 404 || res.status < 500;
     lastHealthCheck = Date.now();
-    lastHealthResult = res.ok;
-    return res.ok;
+    lastHealthResult = isReachable;
+    return isReachable;
   } catch {
     clearTimeout(timer);
     lastHealthCheck = Date.now();
