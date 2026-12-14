@@ -33,13 +33,26 @@ export async function checkSupabaseHealth(timeoutMs = 3500, force = false) {
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl) {
     lastHealthResult = false;
     return false;
   }
 
-  const targetUrl = `${supabaseUrl}/auth/v1/health`;
-  const tunnelHeaders = getSupabaseGlobalHeaders(supabaseUrl);
+  // Ping endpoint REST ringan dengan apikey/Bearer agar valid di Supabase Cloud maupun lokal tanpa masalah CORS
+  const normalizedUrl = supabaseUrl.replace(/\/+$/, "");
+  const targetUrl = `${normalizedUrl}/rest/v1/`;
+  const tunnelHeaders = getSupabaseGlobalHeaders(normalizedUrl);
+  const headers = {
+    ...(supabaseAnonKey
+      ? {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${supabaseAnonKey}`,
+        }
+      : {}),
+    ...(tunnelHeaders || {}),
+  };
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -48,7 +61,7 @@ export async function checkSupabaseHealth(timeoutMs = 3500, force = false) {
       method: "GET",
       signal: controller.signal,
       cache: "no-store",
-      ...(tunnelHeaders ? { headers: tunnelHeaders } : {}),
+      ...(Object.keys(headers).length > 0 ? { headers } : {}),
     });
 
     clearTimeout(timer);

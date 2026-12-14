@@ -4,13 +4,15 @@
  */
 
 /**
- * Mengembalikan header HTTP `bypass-tunnel-reminder` apabila URL Supabase memakai domain `.loca.lt`.
- * Mencegah localtunnel mengembalikan halaman HTML pengingat yang merusak parsing JSON Auth/PostgREST.
+ * Mengembalikan header HTTP `bypass-tunnel-reminder` apabila URL Supabase memakai domain tunnel (`loca.lt` atau `ngrok`).
+ * Tidak dikirim ke domain `.supabase.co` atau `localhost` agar tidak memicu kegagalan CORS preflight di browser.
  * @param {string|undefined} supabaseUrl URL target endpoint Supabase.
- * @returns {Record<string, string>|undefined} Objek header bypass jika URL mengandung `.loca.lt`, atau undefined.
+ * @returns {Record<string, string>|undefined} Objek header bypass khusus URL tunnel, atau undefined.
  */
 export function getSupabaseGlobalHeaders(supabaseUrl) {
-  if (typeof supabaseUrl === "string" && supabaseUrl.toLowerCase().includes(".loca.lt")) {
+  if (typeof supabaseUrl !== "string") return undefined;
+  const normalized = supabaseUrl.toLowerCase();
+  if (normalized.includes("loca.lt") || normalized.includes("ngrok")) {
     return {
       "bypass-tunnel-reminder": "true",
     };
