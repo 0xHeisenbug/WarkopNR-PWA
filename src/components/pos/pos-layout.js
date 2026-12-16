@@ -502,7 +502,7 @@ export default function POSLayout({ initialMenus, user, profile }) {
   }, []);
 
   return (
-    <div className="relative text-[#2C1D11]">
+    <div className="relative text-[#2C1D11] min-w-0 overflow-x-clip">
       {/* Network & Offline Synchronization Bar (Hidden by default via ENABLE_OFFLINE_SYNC) */}
       {ENABLE_OFFLINE_SYNC && (
         <div className="mb-5 p-3 sm:p-4 rounded-2xl bg-white/85 backdrop-blur-md border border-[#DEB887]/50 flex flex-wrap items-center justify-between gap-3 shadow-md">
@@ -575,7 +575,7 @@ export default function POSLayout({ initialMenus, user, profile }) {
       )}
 
       {/* 2-Column Responsive Layout: Desktop Split 65:35 */}
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
+      <div className="flex flex-col lg:flex-row gap-6 items-start min-w-0">
         {/* Left Column (65%): Search, Filter, and Menu Catalog */}
         <div className="w-full lg:w-[65%] min-w-0">
           <MenuSearch
@@ -612,7 +612,7 @@ export default function POSLayout({ initialMenus, user, profile }) {
 
         {/* Right Column (35%): Desktop Cart Panel (Sticky) */}
         <aside
-          className="hidden lg:block lg:w-[35%] shrink-0 sticky top-20 h-[calc(100vh-6.5rem)] rounded-2xl bg-white/85 backdrop-blur-md border border-[#DEB887]/50 overflow-hidden shadow-md animate-cart-enter"
+          className="hidden lg:block lg:w-[35%] min-w-0 shrink-0 sticky top-20 h-[calc(100vh-6.5rem)] rounded-2xl bg-white/85 backdrop-blur-md border border-[#DEB887]/50 overflow-hidden shadow-md animate-cart-enter"
           aria-label="Panel Keranjang Pesanan Desktop"
         >
           <CartPanel
