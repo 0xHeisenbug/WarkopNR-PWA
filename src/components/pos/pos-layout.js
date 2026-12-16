@@ -300,20 +300,25 @@ export default function POSLayout({ initialMenus, user, profile }) {
     showToast(`${menu.name}${variantLabel} ditambahkan ke keranjang`, "success", 2200);
   }, [showToast]);
 
-  // Handler: Pilih menu dari katalog (membuka modal jika ada varian, atau langsung tambah jika single-price)
+  // Handler: Pilih menu dari katalog (langsung +1 jika 0/1 varian aktif; buka modal bila > 1 varian)
   const handleSelectMenu = useCallback((menu) => {
     const activeVariants = (menu.menu_variants || []).filter((v) => v.is_active);
-    if (activeVariants.length > 0) {
+    if (activeVariants.length > 1) {
       setActiveVariantMenu(menu);
     } else {
       handleAddToCartWithVariant({
         menu,
-        variant: null,
+        variant: activeVariants[0] || null,
         quantity: 1,
         notes: "",
       });
     }
   }, [handleAddToCartWithVariant]);
+
+  // Handler khusus membuka modal catatan / pilihan varian untuk menu apa pun
+  const handleOpenOptionsModal = useCallback((menu) => {
+    setActiveVariantMenu(menu);
+  }, []);
 
   // Handler: Update kuantitas (+1 atau -1) berdasarkan cartItemId
   const handleUpdateQuantity = useCallback((cartItemId, delta) => {
@@ -600,6 +605,7 @@ export default function POSLayout({ initialMenus, user, profile }) {
               menus={filteredMenus}
               cartMap={cartMap}
               onAddToCart={handleSelectMenu}
+              onOpenOptions={handleOpenOptionsModal}
             />
           )}
         </div>

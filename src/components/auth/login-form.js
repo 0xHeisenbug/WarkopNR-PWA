@@ -21,7 +21,15 @@ export default function LoginForm() {
   const inactiveParam = searchParams.get("error") === "inactive";
   const unauthorizedParam = searchParams.get("error") === "unauthorized";
   const offlineConnectionParam = searchParams.get("connection") === "offline";
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
+  // Mengisi otomatis kredensial akun uji coba tanpa auto-submit agar penguji dapat langsung meninjau atau masuk
+  const handleQuickFillDemo = (role) => {
+    setEmail(role === "owner" ? "owner@test.com" : "kasir@test.com");
+    setPassword("password123");
+  };
   const [dismissedErrorKey, setDismissedErrorKey] = useState(null);
   const [dismissedSuccessTs, setDismissedSuccessTs] = useState(null);
   const handledSuccessTsRef = useRef(null);
@@ -148,6 +156,8 @@ export default function LoginForm() {
                 id="login-email"
                 type="email"
                 name="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
                 placeholder="nama@warkopnr.com"
@@ -166,6 +176,8 @@ export default function LoginForm() {
                 id="login-password"
                 type={showPassword ? "text" : "password"}
                 name="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
                 autoComplete="current-password"
                 placeholder="••••••••"
@@ -214,8 +226,33 @@ export default function LoginForm() {
           </button>
         </form>
 
+        {/* Tombol Quick-Fill Akun Demo untuk Pengujian & Presentasi */}
+        <div className="mt-5 pt-4 border-t border-[#DEB887]/35 space-y-2">
+          <p className="text-[11px] text-[#6B4F35] font-semibold text-center">
+            Isi Cepat Akun Demo (Tanpa Auto-Masuk)
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={isFormLocked}
+              onClick={() => handleQuickFillDemo("kasir")}
+              className="py-2 px-3 rounded-xl bg-[#FAF6F0] hover:bg-[#DEB887]/25 border border-[#DEB887]/70 text-[#3B2616] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Isi Akun Kasir
+            </button>
+            <button
+              type="button"
+              disabled={isFormLocked}
+              onClick={() => handleQuickFillDemo("owner")}
+              className="py-2 px-3 rounded-xl bg-[#FAF6F0] hover:bg-[#DEB887]/25 border border-[#DEB887]/70 text-[#3B2616] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Isi Akun Owner
+            </button>
+          </div>
+        </div>
+
         {/* Subtle Footer Caption */}
-        <div className="mt-6 pt-4 border-t border-[#DEB887]/35 text-center text-[11px] text-[#9A7D60] font-medium">
+        <div className="mt-4 pt-3 border-t border-[#DEB887]/25 text-center text-[11px] text-[#9A7D60] font-medium">
           Warkop NR &bull; Sistem Operasional Internal
         </div>
       </div>

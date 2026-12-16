@@ -8,9 +8,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const SPLASH_STORAGE_KEY = "warkopnr_app_splash_done";
-const SPLASH_VISIBLE_MS = 2600;
-const SPLASH_EXIT_MS = 450;
-const SPLASH_SKIP_EXIT_MS = 220;
+const SPLASH_VISIBLE_MS = 1300;
+const SPLASH_EXIT_MS = 350;
+const SPLASH_SKIP_EXIT_MS = 180;
 
 /**
  * Menandai di sessionStorage tab aktif bahwa splash screen pembuka sudah selesai atau dilewati.
@@ -151,8 +151,9 @@ export default function AppSplashScreen() {
       data-testid="global-splash-screen"
       role="status"
       aria-live="polite"
-      aria-label="Memuat Warkop Nikmat Rasa"
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center px-6 overflow-hidden select-none bg-[#FAF6F0] bg-gradient-to-br from-[#FAF6F0] via-[#F4E6D3] to-[#EAD1B0] text-[#2C1A0E] ${
+      aria-label="Memuat Warkop Nikmat Rasa — ketuk di mana saja untuk melewati"
+      onClick={handleSkip}
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center px-6 overflow-hidden select-none bg-[#FAF6F0] bg-gradient-to-br from-[#FAF6F0] via-[#F4E6D3] to-[#EAD1B0] text-[#2C1A0E] cursor-pointer ${
         isExiting ? "splash-exit-out pointer-events-none" : "pointer-events-auto"
       }`}
     >
@@ -312,10 +313,13 @@ export default function AppSplashScreen() {
       {/* Tombol Lewati Ringan di Pojok Bawah */}
       <button
         type="button"
-        onClick={handleSkip}
+        onClick={(e) => {
+          e.stopPropagation();
+          handleSkip();
+        }}
         className="mt-8 px-4 py-1.5 rounded-full bg-white/80 hover:bg-white border border-[#DEB887] text-[11px] font-bold text-[#6B4F35] hover:text-[#2C1A0E] shadow-xs transition-all cursor-pointer active:scale-95"
       >
-        Lewati
+        Ketuk untuk Lewati
       </button>
     </div>
   );

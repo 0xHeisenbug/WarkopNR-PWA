@@ -16,6 +16,7 @@ export default function MenuCatalog({
   menus,
   cartMap,
   onAddToCart,
+  onOpenOptions,
 }) {
   if (menus.length === 0) {
     return (
@@ -45,6 +46,7 @@ export default function MenuCatalog({
           cartQuantity={cartMap[menu.id] || 0}
           staggerIndex={Math.min(index + 1, 12)}
           onAddToCart={onAddToCart}
+          onOpenOptions={onOpenOptions}
         />
       ))}
     </div>

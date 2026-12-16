@@ -423,20 +423,33 @@ export default function TransactionsView({ initialTransactions }) {
             <p className="text-xs text-[#6B4F35] max-w-sm mx-auto">
               Tidak ditemukan transaksi yang cocok dengan kriteria filter pencarian atau rentang tanggal yang dipilih.
             </p>
-            {(searchQuery || paymentFilter !== "all" || startDate || endDate) && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setSearchQuery("");
                   setPaymentFilter("all");
-                  setStartDate("");
-                  setEndDate("");
+                  handlePreset("today");
                 }}
-                className="mt-4 px-3.5 py-1.5 rounded-xl bg-[#8B5E34] hover:bg-[#6F4824] text-white text-xs font-bold cursor-pointer shadow-xs interactive-btn"
+                className="px-3.5 py-1.5 rounded-xl bg-[#8B5E34] hover:bg-[#6F4824] text-white text-xs font-bold cursor-pointer shadow-xs interactive-btn"
               >
-                Reset Semua Filter
+                Tampilkan Hari Ini
               </button>
-            )}
+              {(searchQuery || paymentFilter !== "all" || startDate || endDate) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setPaymentFilter("all");
+                    setStartDate("");
+                    setEndDate("");
+                  }}
+                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#DEB887]/20 border border-[#DEB887] text-[#4A321F] text-xs font-bold cursor-pointer shadow-2xs interactive-btn"
+                >
+                  Reset Semua Filter
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -477,18 +490,18 @@ export default function TransactionsView({ initialTransactions }) {
                         <span className="font-semibold text-[#2C1D11]">{cashierName}</span>
                       </td>
 
-                      {/* Metode Pembayaran Badge */}
+                      {/* Metode Pembayaran Badge (Tunai Emerald vs QRIS Indigo) */}
                       <td className="px-5 py-3.5">
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono border ${
                             isQris
-                              ? "bg-sky-50 text-sky-700 border-sky-300"
-                              : "bg-[#DEB887]/25 text-[#3B2616] border border-[#DEB887]"
+                              ? "bg-indigo-50 text-indigo-700 border-indigo-300"
+                              : "bg-emerald-50 text-emerald-800 border-emerald-300"
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              isQris ? "bg-sky-500" : "bg-[#8B5E34]"
+                              isQris ? "bg-indigo-500" : "bg-emerald-500"
                             }`}
                           />
                           {isQris ? "QRIS" : "Cash / Tunai"}

@@ -357,7 +357,21 @@ export default function CheckoutModal({
               </svg>
             </div>
             <div>
-              <h3 id="checkout-modal-title" className="text-sm font-bold text-[#2C1D11] tracking-tight">Checkout Pembayaran</h3>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 id="checkout-modal-title" className="text-sm font-bold text-[#2C1D11] tracking-tight">
+                  Checkout Pembayaran
+                </h3>
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border ${
+                    isOnline
+                      ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                      : "bg-amber-50 text-amber-800 border-amber-300"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? "bg-emerald-500" : "bg-amber-500 animate-pulse"}`} />
+                  {isOnline ? "Online" : "Offline"}
+                </span>
+              </div>
               <p className="text-[10px] text-[#6B4F35] font-mono">
                 Kode: {transactionCode} {isInDoubt && <span className="text-amber-700 font-bold ml-1">(Menunggu Rekonsiliasi)</span>}
               </p>
@@ -541,28 +555,41 @@ export default function CheckoutModal({
                 </div>
               </div>
 
-              {/* Tombol Cepat Pilihan Uang Pas / Pecahan */}
-              {!isInDoubt && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => handleQuickCash(totalAmount)}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums bg-[#DEB887]/35 text-[#3B2616] border border-[#DEB887] hover:bg-[#DEB887]/50 transition-colors cursor-pointer"
-                  >
-                    Uang Pas ({formatRupiah(totalAmount)})
-                  </button>
-                  {[20000, 50000, 100000].map((nominal) => (
+              {/* Tombol Cepat Pilihan Uang Pas, Pembulatan 5rb Terdekat, & Pecahan */}
+              {!isInDoubt && (() => {
+                const nearest5kUp = totalAmount > 0 ? Math.ceil((totalAmount + 1) / 5000) * 5000 : 0;
+                const baseNominals = [20000, 50000, 100000];
+                const smartNominals =
+                  nearest5kUp > totalAmount && !baseNominals.includes(nearest5kUp)
+                    ? [nearest5kUp, ...baseNominals].sort((a, b) => a - b)
+                    : baseNominals;
+
+                return (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
                     <button
-                      key={nominal}
                       type="button"
-                      onClick={() => handleQuickCash(nominal)}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-mono tabular-nums text-[#3B2616] bg-white border border-[#DEB887]/60 hover:bg-[#DEB887]/20 transition-colors cursor-pointer"
+                      onClick={() => handleQuickCash(totalAmount)}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums bg-[#DEB887]/35 text-[#3B2616] border border-[#DEB887] hover:bg-[#DEB887]/50 transition-colors cursor-pointer"
                     >
-                      {formatRupiah(nominal)}
+                      Uang Pas ({formatRupiah(totalAmount)})
                     </button>
-                  ))}
-                </div>
-              )}
+                    {smartNominals.map((nominal) => (
+                      <button
+                        key={nominal}
+                        type="button"
+                        onClick={() => handleQuickCash(nominal)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-mono tabular-nums border transition-colors cursor-pointer ${
+                          nominal === nearest5kUp
+                            ? "bg-emerald-50 text-emerald-800 border-emerald-300 font-bold hover:bg-emerald-100"
+                            : "text-[#3B2616] bg-white border-[#DEB887]/60 hover:bg-[#DEB887]/20"
+                        }`}
+                      >
+                        {formatRupiah(nominal)}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
 
               {/* Tampilan Kembalian */}
               <div className="pt-2.5 border-t border-[#DEB887]/30 flex items-center justify-between">
@@ -581,16 +608,60 @@ export default function CheckoutModal({
           {/* Form Pembayaran QRIS */}
           {paymentMethod === "qris" && (
             <div className="space-y-3 p-4 rounded-2xl bg-[#FAF6F0] border border-[#DEB887]/40">
-              <div className="text-center p-3 rounded-xl bg-white text-neutral-900 mx-auto max-w-[200px] border border-neutral-300 shadow-sm">
-                <div className="w-36 h-36 mx-auto bg-neutral-950 rounded-lg flex flex-col items-center justify-center p-2 text-white text-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-20 h-20 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                  </svg>
-                  <span className="text-[9px] font-bold tracking-tight uppercase">QRIS Warkop NR</span>
+              {/* Kartu QRIS Merchant Resmi Warkop Nikmat Rasa */}
+              <div className="p-3.5 rounded-2xl bg-white text-neutral-900 mx-auto max-w-[236px] border border-[#DEB887] shadow-sm text-center space-y-2">
+                <div className="flex items-center justify-between border-b border-neutral-200 pb-1.5">
+                  <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-black tracking-wider">
+                    QRIS
+                  </span>
+                  <span className="text-[10px] font-extrabold text-[#2C1D11] tracking-tight truncate">
+                    WARKOP NIKMAT RASA
+                  </span>
                 </div>
-                <p className="text-[10px] font-bold text-neutral-800 mt-1 font-mono">
-                  {formatRupiah(totalAmount)}
-                </p>
+
+                {/* Pola Matrix QRIS SVG Bersih */}
+                <div className="w-36 h-36 mx-auto bg-white p-2 rounded-xl border border-neutral-200 flex items-center justify-center">
+                  <svg viewBox="0 0 100 100" className="w-full h-full text-neutral-900" fill="currentColor" aria-label="Kode QRIS Warkop Nikmat Rasa">
+                    {/* Tiga Finder Pattern Sudut QR */}
+                    <path d="M6 6h28v28H6V6zm5 5v18h18V11H11zm5 5h8v8h-8v-8z" />
+                    <path d="M66 6h28v28H66V6zm5 5v18h18V11H71zm5 5h8v8h-8v-8z" />
+                    <path d="M6 66h28v28H6V66zm5 5v18h18V71H11zm5 5h8v8h-8v-8z" />
+                    {/* Modul Data QR Deterministik */}
+                    <rect x="42" y="8" width="6" height="6" />
+                    <rect x="52" y="8" width="8" height="6" />
+                    <rect x="40" y="20" width="10" height="6" />
+                    <rect x="54" y="22" width="6" height="8" />
+                    <rect x="8" y="42" width="8" height="6" />
+                    <rect x="22" y="42" width="8" height="10" />
+                    <rect x="38" y="38" width="10" height="10" />
+                    <rect x="52" y="38" width="8" height="6" />
+                    <rect x="66" y="42" width="12" height="6" />
+                    <rect x="84" y="40" width="8" height="10" />
+                    <rect x="12" y="54" width="6" height="6" />
+                    <rect x="38" y="54" width="6" height="8" />
+                    <rect x="50" y="52" width="12" height="8" />
+                    <rect x="68" y="54" width="8" height="8" />
+                    <rect x="82" y="56" width="10" height="6" />
+                    <rect x="42" y="68" width="8" height="8" />
+                    <rect x="56" y="66" width="10" height="6" />
+                    <rect x="72" y="70" width="10" height="10" />
+                    <rect x="44" y="82" width="10" height="10" />
+                    <rect x="60" y="80" width="8" height="12" />
+                    <rect x="74" y="84" width="16" height="8" />
+                  </svg>
+                </div>
+
+                <div>
+                  <p className="text-[11px] font-black text-[#8B5E34] font-mono tabular-nums">
+                    {formatRupiah(totalAmount)}
+                  </p>
+                  <p className="text-[9px] text-neutral-500 font-mono">
+                    NMID: ID1020304050607
+                  </p>
+                  <p className="text-[9px] text-indigo-700 font-semibold mt-1">
+                    1. Scan QRIS &rarr; 2. Unggah Bukti &rarr; 3. Bayar
+                  </p>
+                </div>
               </div>
 
               {/* Upload Bukti Pembayaran */}

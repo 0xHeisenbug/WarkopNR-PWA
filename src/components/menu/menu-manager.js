@@ -440,6 +440,7 @@ export default function MenuManager({ initialMenus = [] }) {
               const activeVariants = (menu.menu_variants || []).filter((v) => v.is_active);
               const totalVariants = (menu.menu_variants || []).length;
               const isOutOfStock = Number(menu.stock) <= 0;
+              const isLowStock = !isOutOfStock && Number(menu.stock) <= 5;
               const categoryId = getMenuCategory(menu);
               const categoryDef = POS_CATEGORIES.find((c) => c.id === categoryId);
 
@@ -523,10 +524,16 @@ export default function MenuManager({ initialMenus = [] }) {
                             className={`px-2 py-0.5 rounded-md font-mono font-bold text-[10px] ${
                               isOutOfStock
                                 ? "bg-rose-100 text-rose-800 border border-rose-300"
+                                : isLowStock
+                                ? "bg-amber-100 text-amber-800 border border-amber-300"
                                 : "bg-[#DEB887]/25 text-[#3B2616] border border-[#DEB887]"
                             }`}
                           >
-                            {menu.stock} porsi
+                            {isOutOfStock
+                              ? "0 porsi (Habis)"
+                              : isLowStock
+                              ? `Menipis: ${menu.stock} porsi`
+                              : `${menu.stock} porsi`}
                           </span>
                         </div>
 

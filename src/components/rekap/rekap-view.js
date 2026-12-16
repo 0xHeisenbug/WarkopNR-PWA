@@ -1318,6 +1318,19 @@ export default function RekapView({ initialData, isOwner, userName }) {
             <p className="text-xs text-[#6B4F35] mt-1 max-w-sm mx-auto">
               Tidak ada catatan transaksi dengan filter yang dipilih pada periode ini ({data.periodLabel}).
             </p>
+            <button
+              type="button"
+              onClick={() => {
+                const today = getJakartaTodayStr();
+                setFilterMethod("all");
+                setPeriodType("daily");
+                setSelectedDate(today);
+                handleFetchReport({ periodType: "daily", date: today });
+              }}
+              className="mt-4 px-4 py-2 rounded-xl bg-[#8B5E34] hover:bg-[#6F4824] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer interactive-btn"
+            >
+              Reset Filter / Tampilkan Hari Ini
+            </button>
           </div>
         ) : (
           <div className="divide-y divide-[#DEB887]/20">
@@ -1346,8 +1359,8 @@ export default function RekapView({ initialData, isOwner, userName }) {
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
                           trx.payment_method === "qris"
-                            ? "bg-sky-50 text-sky-700 border border-sky-300"
-                            : "bg-[#DEB887]/25 text-[#3B2616] border border-[#DEB887]"
+                            ? "bg-indigo-50 text-indigo-700 border border-indigo-300"
+                            : "bg-emerald-50 text-emerald-800 border border-emerald-300"
                         }`}
                       >
                         {trx.payment_method === "qris" ? (
@@ -1369,8 +1382,8 @@ export default function RekapView({ initialData, isOwner, userName }) {
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${
                               trx.payment_method === "qris"
-                                ? "bg-sky-50 text-sky-700 border-sky-300"
-                                : "bg-[#DEB887]/25 text-[#3B2616] border border-[#DEB887]"
+                                ? "bg-indigo-50 text-indigo-700 border-indigo-300"
+                                : "bg-emerald-50 text-emerald-800 border-emerald-300"
                             }`}
                           >
                             {trx.payment_method}
