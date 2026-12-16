@@ -25,10 +25,15 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  // Mengisi otomatis kredensial akun uji coba tanpa auto-submit agar penguji dapat langsung meninjau atau masuk
+  // Mengisi otomatis kredensial akun demo Supabase Cloud tanpa auto-submit agar penguji dapat langsung meninjau atau masuk
   const handleQuickFillDemo = (role) => {
-    setEmail(role === "owner" ? "owner@test.com" : "kasir@test.com");
-    setPassword("password123");
+    if (role === "owner") {
+      setEmail("owner@test.com");
+      setPassword("ownernr");
+      return;
+    }
+    setEmail("kasirnr@test.com");
+    setPassword("kasirnr");
   };
   const [dismissedErrorKey, setDismissedErrorKey] = useState(null);
   const [dismissedSuccessTs, setDismissedSuccessTs] = useState(null);
