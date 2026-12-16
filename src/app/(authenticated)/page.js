@@ -28,7 +28,11 @@ export const metadata = {
 async function DashboardContent() {
   await connection();
 
-  const { user, profile } = await getCurrentUserWithProfile();
+  // Jalankan validasi sesi & pengambilan data dashboard secara paralel (React cache mencegah query auth ganda)
+  const [{ user, profile }, { data: dashboardData, error: dashboardError }] = await Promise.all([
+    getCurrentUserWithProfile(),
+    getDashboardData(),
+  ]);
 
   if (!user || !profile) {
     redirect("/login");
@@ -39,9 +43,7 @@ async function DashboardContent() {
     redirect("/pos");
   }
 
-  // Ambil agregasi metrik penjualan harian dan daftar transaksi terakhir untuk Owner
   const isOwner = profile.role === "owner";
-  const { data: dashboardData, error: dashboardError } = await getDashboardData();
 
   return (
     <div className="space-y-6">

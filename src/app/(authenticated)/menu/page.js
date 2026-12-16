@@ -21,7 +21,12 @@ export const metadata = {
  */
 async function MenuContent() {
   await connection();
-  const { user, profile } = await getCurrentUserWithProfile();
+
+  // Jalankan validasi sesi & pengambilan seluruh menu secara paralel untuk memangkas latency awal
+  const [{ user, profile }, { data: menus, error }] = await Promise.all([
+    getCurrentUserWithProfile(),
+    getAllMenusForOwner(),
+  ]);
 
   if (!user) {
     redirect("/login");
@@ -31,8 +36,6 @@ async function MenuContent() {
   if (!profile || profile.role !== "owner") {
     redirect("/pos");
   }
-
-  const { data: menus, error } = await getAllMenusForOwner();
 
   if (error) {
     return (

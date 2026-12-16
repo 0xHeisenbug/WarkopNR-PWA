@@ -4,14 +4,14 @@
  */
 
 /**
- * Komponen skeleton bertema Coklat Klasik untuk memberi umpan balik visual instan (<50ms) saat navigasi pertama kali dibuka.
+ * Komponen skeleton bergaya glassmorphism (emerald & Coklat Klasik) untuk umpan balik visual instan (<50ms) saat navigasi.
  * @returns {JSX.Element} Kerangka shimmer halaman rute terautentikasi.
  */
 export default function AuthenticatedLoading() {
   return (
     <div className="space-y-6 animate-in fade-in duration-150" aria-busy="true" aria-label="Memuat halaman">
       {/* Header Banner Skeleton */}
-      <div className="rounded-2xl p-5 border border-[#DEB887]/40 bg-white/85 shadow-sm flex items-center justify-between gap-4">
+      <div className="rounded-2xl p-5 border border-emerald-500/20 border-t-2 border-t-emerald-500/60 bg-white/85 backdrop-blur-md shadow-sm flex items-center justify-between gap-4">
         <div className="space-y-2.5 flex-1">
           <div className="h-4 w-36 glass-skeleton" />
           <div className="h-7 w-64 max-w-full glass-skeleton" />
@@ -25,7 +25,7 @@ export default function AuthenticatedLoading() {
         {[1, 2, 3, 4].map((item) => (
           <div
             key={item}
-            className="rounded-2xl p-4 border-t-2 border-t-[#DEB887] border border-[#DEB887]/40 bg-white/85 shadow-sm space-y-3"
+            className="rounded-2xl p-4 border border-[#DEB887]/40 border-t-2 border-t-emerald-500/50 bg-white/85 backdrop-blur-md shadow-sm space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className="h-3.5 w-24 glass-skeleton" />
@@ -37,13 +37,17 @@ export default function AuthenticatedLoading() {
         ))}
       </div>
 
-      {/* Main Content Block Skeleton */}
-      <div className="rounded-2xl p-5 border border-[#DEB887]/40 bg-white/85 shadow-sm space-y-4">
+      {/* Main Content Grid Skeleton */}
+      <div className="rounded-2xl p-5 border border-[#DEB887]/40 bg-white/85 backdrop-blur-md shadow-sm space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div className="h-5 w-48 glass-skeleton" />
           <div className="h-8 w-28 glass-skeleton" />
         </div>
-        <div className="h-56 w-full glass-skeleton" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3].map((card) => (
+            <div key={card} className="h-32 w-full glass-skeleton" />
+          ))}
+        </div>
       </div>
     </div>
   );

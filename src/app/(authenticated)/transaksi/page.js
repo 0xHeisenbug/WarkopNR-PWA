@@ -22,7 +22,11 @@ export const metadata = {
 async function TransactionsContent() {
   await connection();
 
-  const { user, profile } = await getCurrentUserWithProfile();
+  // Jalankan validasi sesi & pengambilan daftar transaksi secara paralel untuk memangkas latency awal
+  const [{ user, profile }, { data: transactions, error }] = await Promise.all([
+    getCurrentUserWithProfile(),
+    getAllTransactions(),
+  ]);
 
   if (!user || !profile) {
     redirect("/login");
@@ -32,8 +36,6 @@ async function TransactionsContent() {
   if (profile.role !== "owner") {
     redirect("/pos");
   }
-
-  const { data: transactions, error } = await getAllTransactions();
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">

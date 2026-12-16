@@ -224,7 +224,7 @@ export default function LoginForm() {
                 <span>Memproses...</span>
               </>
             ) : isLoginSuccess ? (
-              <span>Berhasil Masuk...</span>
+              <span>Memuat workspace...</span>
             ) : (
               <span>Masuk ke Sistem</span>
             )}

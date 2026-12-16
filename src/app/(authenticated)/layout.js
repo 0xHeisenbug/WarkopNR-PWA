@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { getCurrentUserWithProfile } from "@/app/actions/auth";
 import { redirect } from "next/navigation";
 import DashboardShell from "@/components/layout/dashboard-shell";
+import NavigationProgress from "@/components/ui/navigation-progress";
 
 export const instant = false;
 
@@ -34,8 +35,11 @@ export default async function AuthenticatedLayout({ children }) {
   }
 
   return (
-    <DashboardShell profile={profile} email={user.email}>
-      {children}
-    </DashboardShell>
+    <>
+      <NavigationProgress />
+      <DashboardShell profile={profile} email={user.email}>
+        {children}
+      </DashboardShell>
+    </>
   );
 }

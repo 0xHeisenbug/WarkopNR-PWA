@@ -171,10 +171,12 @@ export async function updateSession(request) {
   let profile = null;
 
   try {
+    // Gunakan getSession() untuk validasi cepat sesi cookie tanpa round-trip auth.getUser() di setiap navigasi.
+    // Verifikasi kriptografis penuh getUser() + cek profil/RLS tetap dijalankan oleh AuthenticatedLayout & Server Actions.
     const {
-      data: { user: fetchedUser },
+      data: { session },
       error: authError,
-    } = await withTimeout(supabase.auth.getUser(), AUTH_TIMEOUT_MS);
+    } = await withTimeout(supabase.auth.getSession(), AUTH_TIMEOUT_MS);
 
     if (authError && isStaleRefreshTokenError(authError)) {
       logRuntimeWarn(
@@ -193,9 +195,10 @@ export async function updateSession(request) {
       throw authError;
     }
 
-    user = fetchedUser ?? null;
+    user = session?.user ?? null;
 
-    if (user) {
+    // Kueri profiles di proxy hanya dijalankan saat user aktif membuka /login untuk menentukan tujuan redirect
+    if (user && isLoginPage) {
       const { data: fetchedProfile, error: profileError } = await withTimeout(
         supabase
           .from("profiles")
@@ -264,38 +267,35 @@ export async function updateSession(request) {
 
   // 2. Jika user terautentikasi
   if (user) {
-    // 2a. Akun terautentikasi tetapi tidak memiliki baris di public.profiles (orphaned user)
-    if (!profile) {
-      if (!isLoginPage || url.searchParams.get("error") !== "unauthorized") {
-        url.pathname = "/login";
-        url.searchParams.set("error", "unauthorized");
-        const redirectRes = NextResponse.redirect(url);
-        return clearSupabaseAuthCookies(request, redirectRes);
-      }
-      return supabaseResponse;
-    }
-
-    // 2b. Akun terdaftar tetapi dinonaktifkan (is_active = false)
-    if (profile.is_active === false) {
-      if (!isLoginPage || url.searchParams.get("error") !== "inactive") {
-        url.pathname = "/login";
-        url.searchParams.set("error", "inactive");
-        const redirectRes = NextResponse.redirect(url);
-        return clearSupabaseAuthCookies(request, redirectRes);
-      }
-      return supabaseResponse;
-    }
-
-    // 2c. Pengguna aktif yang sudah login dilarang membuka halaman /login
+    // 2a-2c. Saat membuka /login dengan sesi aktif, verifikasi profil & arahkan sesuai peran
     if (isLoginPage) {
+      if (!profile) {
+        if (url.searchParams.get("error") !== "unauthorized") {
+          url.searchParams.set("error", "unauthorized");
+          const redirectRes = NextResponse.redirect(url);
+          return clearSupabaseAuthCookies(request, redirectRes);
+        }
+        return supabaseResponse;
+      }
+
+      if (profile.is_active === false) {
+        if (url.searchParams.get("error") !== "inactive") {
+          url.searchParams.set("error", "inactive");
+          const redirectRes = NextResponse.redirect(url);
+          return clearSupabaseAuthCookies(request, redirectRes);
+        }
+        return supabaseResponse;
+      }
+
       url.pathname = profile.role === "kasir" ? "/pos" : "/";
       url.searchParams.delete("error");
       url.searchParams.delete("connection");
       return NextResponse.redirect(url);
     }
 
-    // 2d. Role non-owner diarahkan ke /pos jika mencoba mengakses rute khusus owner
-    if (profile.role !== "owner") {
+    // 2d. Jika metadata role tersedia, lakukan fast-redirect rute khusus owner (pengecekan penuh di layout & page)
+    const metaRole = user.app_metadata?.role;
+    if (metaRole && metaRole !== "owner") {
       const isOwnerOnlyRoute = OWNER_ONLY_ROUTES.some((route) =>
         route === "/"
           ? url.pathname === "/"
