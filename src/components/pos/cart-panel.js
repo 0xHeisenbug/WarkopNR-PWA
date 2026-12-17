@@ -2,7 +2,7 @@
 
 /**
  * File ini dibuat untuk: Menampilkan panel utama keranjang pesanan POS (daftar CartItem, total item, total tagihan, dan tombol lanjut pembayaran).
- * Hubungan modul: Digunakan di sidebar kanan POSLayout (desktop) dan di dalam CartMobileDrawer (mobile).
+ * Hubungan modul: Dirender di dalam CartMobileDrawer (laci/modal keranjang terpadu untuk mobile & desktop) dari POSLayout.
  */
 
 import CartItem from "./cart-item";
@@ -69,7 +69,7 @@ export default function CartPanel({
             </button>
           )}
 
-          {isMobile && onClose && (
+          {onClose && (
             <button
               type="button"
               onClick={onClose}

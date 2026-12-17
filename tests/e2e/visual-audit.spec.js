@@ -62,7 +62,11 @@ test.describe("Stage 3A Visual Audit & Screenshot Capture", () => {
     await esTehBtn.scrollIntoViewIfNeeded();
     await esTehBtn.click();
 
-    // 6. Buka Checkout Modal dari panel desktop
+    // 6. Buka drawer keranjang dari fixed-bottom bar lalu buka Checkout Modal
+    const cartBarBtn = page.locator('button[aria-label="Buka keranjang pesanan"]');
+    await expect(cartBarBtn).toBeVisible({ timeout: 5000 });
+    await cartBarBtn.click();
+
     const checkoutBtn = page.locator('button:has-text("Lanjut ke Pembayaran")').first();
     await expect(checkoutBtn).toBeEnabled({ timeout: 5000 });
     await checkoutBtn.click();

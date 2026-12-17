@@ -292,17 +292,6 @@ body {
   animation-delay: calc(var(--stagger-index, 0) * var(--stagger-step) + 180ms);
 }
 
-@keyframes cartPanelEnter {
-  from {
-    opacity: 0;
-    transform: translate3d(24px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @keyframes cartItemIn {
   from {
     opacity: 0;
@@ -323,12 +312,6 @@ body {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
-}
-
-.animate-cart-enter {
-  animation: cartPanelEnter var(--dur-cart) var(--ease-luxury) backwards;
-  animation-delay: 110ms;
-  will-change: transform, opacity;
 }
 
 .animate-cart-item-in {
@@ -849,7 +832,6 @@ body {
   .animate-chart-bar,
   .animate-chart-line,
   .animate-progress-fill,
-  .animate-cart-enter,
   .animate-cart-item-in,
   .animate-cart-drawer-up,
   .animate-kpi-number,

@@ -17,8 +17,13 @@ const inter = Inter({
 
 export const metadata = {
   title: "Warkop NR — Point of Sale",
-  description: "Internal POS Application for Warkop NR - Offline First",
+  description: "Sistem Point of Sale & Manajemen Operasional Warung Kopi Nikmat Rasa",
   manifest: "/manifest.json",
+  icons: {
+    icon: [{ url: "/LogoNR.jpg", type: "image/jpeg" }],
+    shortcut: [{ url: "/LogoNR.jpg", type: "image/jpeg" }],
+    apple: [{ url: "/LogoNR.jpg", type: "image/jpeg" }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",

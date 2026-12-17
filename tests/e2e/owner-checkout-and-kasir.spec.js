@@ -22,13 +22,16 @@ test.describe("Owner POS Checkout Flow E2E", () => {
     const addBtn = page.getByRole("button", { name: "Tambah Kopi Hitam" });
     await expect(addBtn).toBeVisible({ timeout: 10000 });
 
-    // 4. Buka checkout dari Cart Panel desktop saat keranjang terisi
-    const checkoutBtn = page.locator('button:has-text("Lanjut ke Pembayaran")').first();
+    // 4. Pastikan item masuk ke bar keranjang fixed-bottom, lalu buka drawer keranjang & lanjut ke checkout
+    const cartBarBtn = page.locator('button[aria-label="Buka keranjang pesanan"]');
     await expect(async () => {
       await addBtn.click();
-      await expect(checkoutBtn).toBeEnabled({ timeout: 1500 });
+      await expect(cartBarBtn).toContainText(/1 item/i, { timeout: 1500 });
     }).toPass({ timeout: 10000 });
 
+    await cartBarBtn.click();
+    const checkoutBtn = page.locator('button:has-text("Lanjut ke Pembayaran")').first();
+    await expect(checkoutBtn).toBeEnabled({ timeout: 5000 });
     await checkoutBtn.click();
 
     // 5. Modal Checkout muncul

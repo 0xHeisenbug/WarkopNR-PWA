@@ -39,7 +39,7 @@ test.describe("Stage 3B: Offline-First POS & Sync Queue E2E", () => {
     await expect(page.locator("text=/Offline|Wi-Fi Terhubung/i").first()).toBeVisible({ timeout: 5000 });
 
     // 4. Tambahkan menu ke keranjang
-    const checkoutBtn = page.locator('button:has-text("Lanjut ke Pembayaran")').first();
+    const cartBarBtn = page.locator('button[aria-label="Buka keranjang pesanan"]');
     await expect(async () => {
       await addBtn.click();
       // Tangani VariantModal jika menu memiliki varian
@@ -47,10 +47,13 @@ test.describe("Stage 3B: Offline-First POS & Sync Queue E2E", () => {
       if (await variantModal.isVisible({ timeout: 1000 }).catch(() => false)) {
         await variantModal.locator('button:has-text("Pilih Varian"), button:has-text("Tambah ke Keranjang")').last().click();
       }
-      await expect(checkoutBtn).toBeEnabled({ timeout: 1500 });
+      await expect(cartBarBtn).toContainText(/1 item/i, { timeout: 1500 });
     }).toPass({ timeout: 10000 });
 
-    // 4. Buka Modal Pembayaran (Checkout)
+    // 4. Buka drawer keranjang lalu buka Modal Pembayaran (Checkout)
+    await cartBarBtn.click();
+    const checkoutBtn = page.locator('button:has-text("Lanjut ke Pembayaran")').first();
+    await expect(checkoutBtn).toBeEnabled({ timeout: 5000 });
     await checkoutBtn.click();
 
     const checkoutModal = page.locator('div[role="dialog"]').filter({ hasText: /Checkout Pembayaran/i });

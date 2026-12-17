@@ -18,7 +18,7 @@ const STATIC_CACHE = `warkopnr-static-${CACHE_VERSION}`;
 const PRECACHE_ASSETS = [
   "/offline.html",
   "/manifest.json",
-  "/favicon.ico",
+  "/LogoNR.jpg",
   "/images/LogoNR.jpg",
 ];
 

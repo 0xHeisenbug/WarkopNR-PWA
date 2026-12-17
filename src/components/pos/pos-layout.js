@@ -1,14 +1,13 @@
 "use client";
 
 /**
- * File ini dibuat untuk: Mengorkestrasi seluruh state terminal kasir POS (katalog menu realtime, keranjang, checkout, cetak struk, dan sinkronisasi antrean).
- * Hubungan modul: Dirender oleh src/app/(authenticated)/pos/page.js; menghubungkan MenuSearch, MenuCatalog, CartPanel, CartMobileDrawer, VariantModal, CheckoutModal, ReceiptModal, dan SyncQueueModal.
+ * File ini dibuat untuk: Mengorkestrasi seluruh state terminal kasir POS (katalog menu realtime full-width, keranjang fixed-bottom, checkout, cetak struk, dan sinkronisasi antrean).
+ * Hubungan modul: Dirender oleh src/app/(authenticated)/pos/page.js; menghubungkan MenuSearch, MenuCatalog, CartMobileDrawer, VariantModal, CheckoutModal, ReceiptModal, dan SyncQueueModal.
  */
 
 import { useState, useMemo, useEffect, useCallback } from "react";
 import MenuSearch from "./menu-search";
 import MenuCatalog from "./menu-catalog";
-import CartPanel from "./cart-panel";
 import CartMobileDrawer from "./cart-mobile-drawer";
 import CheckoutModal from "./checkout-modal";
 import ReceiptModal from "./receipt-modal";
@@ -502,7 +501,7 @@ export default function POSLayout({ initialMenus, user, profile }) {
   }, []);
 
   return (
-    <div className="relative text-[#2C1D11] min-w-0 overflow-x-clip">
+    <div className="relative text-[#2C1D11] min-w-0 overflow-x-clip pb-36 md:pb-28">
       {/* Network & Offline Synchronization Bar (Hidden by default via ENABLE_OFFLINE_SYNC) */}
       {ENABLE_OFFLINE_SYNC && (
         <div className="mb-5 p-3 sm:p-4 rounded-2xl bg-white/85 backdrop-blur-md border border-[#DEB887]/50 flex flex-wrap items-center justify-between gap-3 shadow-md">
@@ -574,62 +573,41 @@ export default function POSLayout({ initialMenus, user, profile }) {
         </div>
       )}
 
-      {/* 2-Column Responsive Layout: Desktop Split 65:35 */}
-      <div className="flex flex-col lg:flex-row gap-6 items-start min-w-0">
-        {/* Left Column (65%): Search, Filter, and Menu Catalog */}
-        <div className="w-full lg:w-[65%] min-w-0">
-          <MenuSearch
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            stockFilter={stockFilter}
-            onFilterChange={setStockFilter}
-            categoryFilter={categoryFilter}
-            onCategoryChange={setCategoryFilter}
-            totalMenusCount={menus.length}
-            filteredCount={filteredMenus.length}
-          />
+      {/* Full-Width Menu Catalog (Keranjang memakai bar fixed-bottom sinkron di mobile & desktop) */}
+      <div className="w-full min-w-0">
+        <MenuSearch
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          stockFilter={stockFilter}
+          onFilterChange={setStockFilter}
+          categoryFilter={categoryFilter}
+          onCategoryChange={setCategoryFilter}
+          totalMenusCount={menus.length}
+          filteredCount={filteredMenus.length}
+        />
 
-          {menus.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#6B4F35] rounded-2xl border border-dashed border-[#DEB887]/50 bg-[#FAF6F0]">
-              <p className="font-bold text-sm text-[#2C1D11] mb-1">
-                {ENABLE_OFFLINE_SYNC ? "Katalog Menu Belum Tersedia Offline" : "Katalog Menu Belum Tersedia"}
-              </p>
-              <p className="text-[#6B4F35] max-w-md mx-auto">
-                {ENABLE_OFFLINE_SYNC
-                  ? "Perangkat belum memiliki cache katalog menu. Harap sambungkan perangkat ke internet setidaknya sekali untuk mengunduh daftar menu awal."
-                  : "Belum ada menu aktif yang ditemukan atau koneksi ke database sedang terputus."}
-              </p>
-            </div>
-          ) : (
-            <MenuCatalog
-              menus={filteredMenus}
-              cartMap={cartMap}
-              onAddToCart={handleSelectMenu}
-              onOpenOptions={handleOpenOptionsModal}
-            />
-          )}
-        </div>
-
-        {/* Right Column (35%): Desktop Cart Panel (Sticky) */}
-        <aside
-          className="hidden lg:block lg:w-[35%] min-w-0 shrink-0 sticky top-20 h-[calc(100vh-6.5rem)] rounded-2xl bg-white/85 backdrop-blur-md border border-[#DEB887]/50 overflow-hidden shadow-md animate-cart-enter"
-          aria-label="Panel Keranjang Pesanan Desktop"
-        >
-          <CartPanel
-            cart={effectiveCart}
-            totalItems={totalItems}
-            totalAmount={totalAmount}
-            cartPulseKey={cartPulseKey}
-            onUpdateQuantity={handleUpdateQuantity}
-            onUpdateNotes={handleUpdateNotes}
-            onRemove={handleRemove}
-            onClearCart={handleClearCart}
-            onProceedToCheckout={handleProceedToCheckout}
+        {menus.length === 0 ? (
+          <div className="p-8 text-center text-xs text-[#6B4F35] rounded-2xl border border-dashed border-[#DEB887]/50 bg-[#FAF6F0]">
+            <p className="font-bold text-sm text-[#2C1D11] mb-1">
+              {ENABLE_OFFLINE_SYNC ? "Katalog Menu Belum Tersedia Offline" : "Katalog Menu Belum Tersedia"}
+            </p>
+            <p className="text-[#6B4F35] max-w-md mx-auto">
+              {ENABLE_OFFLINE_SYNC
+                ? "Perangkat belum memiliki cache katalog menu. Harap sambungkan perangkat ke internet setidaknya sekali untuk mengunduh daftar menu awal."
+                : "Belum ada menu aktif yang ditemukan atau koneksi ke database sedang terputus."}
+            </p>
+          </div>
+        ) : (
+          <MenuCatalog
+            menus={filteredMenus}
+            cartMap={cartMap}
+            onAddToCart={handleSelectMenu}
+            onOpenOptions={handleOpenOptionsModal}
           />
-        </aside>
+        )}
       </div>
 
-      {/* Mobile Cart Floating Trigger & Modal Drawer */}
+      {/* Bar Keranjang Fixed-Bottom & Drawer Terpadu (Mobile & Desktop) */}
       <CartMobileDrawer
         isOpen={isMobileCartOpen}
         onOpen={() => setIsMobileCartOpen(true)}
