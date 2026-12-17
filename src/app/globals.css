@@ -218,12 +218,10 @@ body {
 
 .animate-route-enter {
   animation: routeEnter var(--dur-page) var(--ease-luxury) backwards;
-  will-change: transform, opacity;
 }
 
 .animate-page-luxury {
   animation: routeEnter var(--dur-page) var(--ease-luxury) both;
-  will-change: transform, opacity;
 }
 
 @keyframes cardSwipeIn {
