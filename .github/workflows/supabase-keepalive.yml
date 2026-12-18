@@ -1,0 +1,65 @@
+# Workflow ini dibuat untuk: Menjaga database Supabase Cloud (Free Tier) tetap aktif dengan ping ringan terjadwal
+# agar proyek tidak otomatis di-pause saat web jarang diakses (batas pause Supabase: 7 hari tanpa aktivitas).
+# Catatan: Seluruh kredensial dibaca dari GitHub Secrets dan tidak pernah dicetak ke log.
+name: Supabase Cloud Keep-Alive
+
+on:
+  schedule:
+    # Setiap 4 hari sekali pukul 02:00 UTC (09:00 WIB) — selalu di bawah batas pause 7 hari
+    - cron: '0 2 */4 * *'
+  # Memungkinkan uji manual kapan saja dari tab Actions GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping PostgreSQL via PostgREST
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+
+          # 1. Validasi kedua secret sudah diset
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "::error::Secret SUPABASE_URL dan/atau SUPABASE_ANON_KEY belum diset di Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+          # 2. Header apikey selalu dikirim; Authorization Bearer hanya untuk key JWT (eyJ...)
+          AUTH_ARGS=(-H "apikey: ${SUPABASE_ANON_KEY}")
+          if [[ "${SUPABASE_ANON_KEY}" == eyJ* ]]; then
+            AUTH_ARGS+=(-H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+          fi
+
+          # 3. Query ringan ke tabel menus agar benar-benar dieksekusi oleh PostgreSQL
+          BODY_FILE="$(mktemp)"
+          HTTP_CODE="$(curl --silent --show-error --max-time 20 \
+            -o "${BODY_FILE}" -w '%{http_code}' \
+            "${AUTH_ARGS[@]}" \
+            "${SUPABASE_URL%/}/rest/v1/menus?select=id&limit=1" || echo '000')"
+
+          echo "Timestamp (UTC): $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          echo "HTTP status    : ${HTTP_CODE}"
+
+          # 4. Evaluasi hasil:
+          #    - 200/206: query berhasil dieksekusi.
+          #    - 401 + kode PostgreSQL 42501: role anon sengaja tidak diberi akses tabel (hardening RBAC),
+          #      tetapi PostgreSQL tetap memproses query & cek privilege -> database terbukti aktif.
+          #    - Selain itu (000 jaringan/timeout, 5xx, 540 project paused, dll.) dianggap gagal.
+          if [ "${HTTP_CODE}" = "200" ] || [ "${HTTP_CODE}" = "206" ]; then
+            echo "Database aktif (query berhasil)."
+          elif [ "${HTTP_CODE}" = "401" ] && grep -q '"code":"42501"' "${BODY_FILE}"; then
+            echo "Database aktif (PostgreSQL merespons permission check 42501 untuk role anon)."
+          else
+            echo "::error::Ping Supabase gagal dengan HTTP ${HTTP_CODE}. Periksa status proyek Supabase Cloud."
+            rm -f "${BODY_FILE}"
+            exit 1
+          fi
+
+          rm -f "${BODY_FILE}"
